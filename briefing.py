@@ -12,6 +12,9 @@ import feedparser
 
 RECIPIENT = 'jenna@joinandjoin.com'
 
+# 커리큘럼 시작일 (2026-05-18 월요일 = 1일차)
+CURRICULUM_START = datetime.date(2026, 5, 18)
+
 CURRICULUM = {
     1:  ("A", "주식이란? 기초 개념 (주주, 지분, 상장의 의미)"),
     2:  ("B", "주식 시장 구조 (코스피, 코스닥, 나스닥, NYSE, S&P500)"),
@@ -117,6 +120,12 @@ def generate_html(client, today_str, step, letter, topic, news_json):
 5. 푸터
    - "본 브리핑은 Claude AI가 자동 생성했습니다. | 매일 오전 9시 (KST)"
 
+=== 링크 규칙 (매우 중요) ===
+- 뉴스 데이터의 각 항목에는 'link' 필드가 있습니다
+- 모든 뉴스 출처 링크는 반드시 해당 기사의 실제 'link' 값을 그대로 사용하세요
+- 임의로 URL을 만들거나 검색 링크로 대체하지 마세요
+- 링크 형식: <a href="[기사의 실제 link값]" style="color:#4f8ef7;text-decoration:none;">📎 출처 →</a>
+
 === 스타일 규칙 ===
 - 인라인 CSS만 사용 (외부 스타일시트 금지)
 - 최대 너비 640px 중앙 정렬
@@ -175,8 +184,8 @@ def main():
     today = (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).date()
     today_str = today.strftime('%Y년 %m월 %d일')
 
-    day_of_year = today.timetuple().tm_yday
-    step = (day_of_year - 1) % 26 + 1
+    days_elapsed = (today - CURRICULUM_START).days
+    step = days_elapsed % 26 + 1
     letter, topic = CURRICULUM[step]
 
     print(f"[{today_str}] 커리큘럼 {step}단계: {letter} — {topic}")
